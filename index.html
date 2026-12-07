@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>八方守城录：比较级大决战 · Comparative Siege</title>
+<style>
+  :root {
+    --bg-ivory: #f6f4ee;
+    --panel-white: #ffffff;
+    --panel-warm: #fcfaf5;
+    --gold-trim: #b8860b;
+    --gold-dark: #78350f;
+    --gold-soft: #fef3c7;
+    --gold-dim: #e5d8b0;
+    --crimson: #dc2626;
+    --azure: #0284c7;
+    --ink: #1e293b;
+    --muted: #475569;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-ivory);
+    color: var(--ink);
+    font-family: 'Courier New', Courier, monospace, system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 顶部白色八方旅人卷轴栏 */
+  .top-bar {
+    height: 44px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1ede2 100%);
+    border-bottom: 2px solid var(--gold-trim);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-weight: bold;
+    font-size: 13px;
+    z-index: 20;
+  }
+
+  .top-title {
+    color: var(--gold-dark);
+    letter-spacing: 1.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rpg-btn-sm {
+    background: linear-gradient(180deg, #ffffff 0%, #efe9d8 100%);
+    color: var(--ink);
+    border: 1px solid var(--gold-trim);
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .rpg-btn-sm:active { transform: translateY(1px); }
+
+  /* 上半屏：第一个游戏同款层次感战场（远山 + 晨雾 + 光尘 + 石板路） */
+  .arena-section {
+    height: 46%;
+    min-height: 248px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--gold-trim);
+    background: linear-gradient(180deg,
+      #dbeafe 0%,
+      #eff6ff 34%,
+      #fef9c3 64%,
+      #e2e8f0 64%,
+      #cbd5e1 100%
+    );
+  }
+
+  .parallax-mountains {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 36%;
+    height: 92px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.75;
+    background-image:
+      linear-gradient(135deg, transparent 45%, #bfdbfe 45%),
+      linear-gradient(225deg, transparent 45%, #bfdbfe 45%),
+      linear-gradient(135deg, transparent 52%, #93c5fd 52%),
+      linear-gradient(225deg, transparent 52%, #93c5fd 52%);
+    background-size: 180px 92px, 180px 92px, 110px 68px, 110px 68px;
+    background-position: 0 bottom, 90px bottom, 40px bottom, 95px bottom;
+    background-repeat: repeat-x;
+  }
+
+  .hd2d-mist {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 33%;
+    height: 32px;
+    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.72));
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .stone-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36%;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.48) 0px, rgba(255,255,255,0.48) 2px, transparent 2px, transparent 32px),
+      repeating-linear-gradient(0deg, rgba(100,116,139,0.22) 0px, rgba(100,116,139,0.22) 2px, transparent 2px, transparent 14px),
+      linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 55%, #cbd5e1 100%);
+    border-top: 2px solid #94a3b8;
+    z-index: 2;
+  }
+
+  .dust-particles {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle, rgba(217, 119, 6, 0.35) 1px, transparent 1.5px),
+      radial-gradient(circle, rgba(255, 255, 255, 0.85) 1.5px, transparent 2px);
+    background-size: 90px 70px, 130px 95px;
+    background-position: 10px 20px, 55px 45px;
+    animation: dustDrift 14s linear infinite;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes dustDrift {
+    0% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-10px) translateX(8px); }
+    100% { transform: translateY(0) translateX(0); }
+  }
+
+  .hd2d-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 62%, rgba(255, 255, 255, 0.45) 100%);
+    pointer-events: none;
+    z-index: 9;
+  }
+
+  /* 战场双侧血量与状态 HUD */
+  .arena-hud {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .castle-hud-box {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--gold-trim);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .hp-bar {
+    width: 96px;
+    height: 11px;
+    background: #e2e8f0;
+    border: 1px solid var(--gold-trim);
+    padding: 1px;
+  }
+  .hp-fill-red { height: 100%; background: linear-gradient(90deg, #ef4444, #dc2626); transition: width 0.2s; }
+  .hp-fill-blue { height: 100%; background: linear-gradient(90deg, #38bdf8, #0284c7); transition: width 0.2s; }
+
+  .streak-badge {
+    background: #fef9c3;
+    border: 1px solid var(--gold-trim);
+    color: #92400e;
+    padding: 1px 7px;
+  }
+
+  .castle-state-tag {
+    font-size: 11px;
+    padding: 1px 6px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+  }
+
+  /* 城堡与不同血量破损表现 */
+  .castle {
+    position: absolute;
+    bottom: 22px;
+    width: 92px;
+    height: 120px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    filter: drop-shadow(0 5px 6px rgba(15, 23, 42, 0.28));
+    transition: filter 0.25s;
+  }
+  .castle-left { left: 8px; }
+  .castle-right { right: 8px; }
+
+  .castle.dmg-mid {
+    filter: drop-shadow(0 5px 6px rgba(15, 23, 42, 0.32)) contrast(1.06);
+  }
+  .castle.dmg-heavy {
+    filter: drop-shadow(0 5px 8px rgba(185, 28, 28, 0.35)) brightness(0.92);
+  }
+
+  .castle-smoke {
+    position: absolute;
+    top: 4px;
+    font-size: 15px;
+    pointer-events: none;
+    animation: smokeFloat 1.3s ease-out infinite;
+  }
+  @keyframes smokeFloat {
+    0% { opacity: 0.9; transform: translateY(0) scale(0.9); }
+    100% { opacity: 0; transform: translateY(-20px) scale(1.25); }
+  }
+
+  .castle-spawn-pulse { animation: spawnPulse 0.32s ease-out; }
+  @keyframes spawnPulse {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.07); filter: brightness(1.3) drop-shadow(0 0 12px #f59e0b); }
+    100% { transform: scale(1); }
+  }
+
+  .castle-hit { animation: shake 0.32s ease-in-out; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .arena-shake { animation: arenaShake 0.28s ease-in-out; }
+  @keyframes arenaShake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-4px, 3px); }
+    50% { transform: translate(4px, -2px); }
+    75% { transform: translate(-3px, -2px); }
+  }
+
+  /* 战场单位与交战特效层 */
+  .battle-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    pointer-events: none;
+  }
+
+  .unit-wrap {
+    position: absolute;
+    bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+  }
+
+  .unit-walk {
+    animation: monsterStep 0.55s steps(2) infinite;
+  }
+  @keyframes monsterStep {
+    0% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-2.5px); }
+    100% { transform: translateX(-50%) translateY(0); }
+  }
+
+  .unit-attack-red {
+    animation: clashRed 0.25s ease-out;
+  }
+  @keyframes clashRed {
+    0% { transform: translateX(-50%) scale(1); }
+    45% { transform: translateX(calc(-50% + 12px)) scale(1.14); filter: brightness(1.25); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+
+  .unit-attack-blue {
+    animation: clashBlue 0.25s ease-out;
+  }
+  @keyframes clashBlue {
+    0% { transform: translateX(-50%) scale(1); }
+    45% { transform: translateX(calc(-50% - 12px)) scale(1.14); filter: brightness(1.25); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+
+  .unit-hp-bar {
+    width: 30px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #475569;
+    margin-bottom: 2px;
+  }
+  .unit-hp-fill {
+    height: 100%;
+    transition: width 0.12s;
+  }
+
+  .projectile {
+    position: absolute;
+    bottom: 44px;
+    transform: translateX(-50%);
+    z-index: 9;
+  }
+
+  /* 士兵冲突火花 / 剑光 / 冲击波特效 */
+  .clash-spark {
+    position: absolute;
+    bottom: 34px;
+    transform: translateX(-50%);
+    z-index: 10;
+    pointer-events: none;
+    animation: sparkBurst 0.36s ease-out forwards;
+  }
+  @keyframes sparkBurst {
+    0% { transform: translateX(-50%) scale(0.4) rotate(-15deg); opacity: 1; }
+    60% { transform: translateX(-50%) scale(1.3) rotate(10deg); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1.65) rotate(20deg); opacity: 0; }
+  }
+
+  .clash-wave {
+    position: absolute;
+    bottom: 26px;
+    width: 34px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #f59e0b;
+    background: rgba(254, 240, 138, 0.45);
+    transform: translateX(-50%);
+    z-index: 9;
+    pointer-events: none;
+    animation: waveExpand 0.35s ease-out forwards;
+  }
+  @keyframes waveExpand {
+    0% { transform: translateX(-50%) scale(0.4); opacity: 1; }
+    100% { transform: translateX(-50%) scale(2.1); opacity: 0; }
+  }
+
+  /* 法师冰雹领域特效 */
+  .hail-zone {
+    position: absolute;
+    top: 38px;
+    bottom: 20px;
+    width: 170px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(186, 230, 253, 0.32), rgba(56, 189, 248, 0.38));
+    border-left: 1px dashed #0284c7;
+    border-right: 1px dashed #0284c7;
+    z-index: 8;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hail-shard {
+    position: absolute;
+    width: 4px;
+    height: 10px;
+    background: #e0f2fe;
+    border: 1px solid #0284c7;
+    animation: hailFall 0.45s linear infinite;
+  }
+  @keyframes hailFall {
+    0% { transform: translateY(-10px); opacity: 1; }
+    100% { transform: translateY(155px); opacity: 0.2; }
+  }
+
+  .float-dmg {
+    position: absolute;
+    bottom: 74px;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 900;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(184, 134, 11, 0.55);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    padding: 0 6px;
+    z-index: 12;
+    white-space: nowrap;
+    animation: floatUp 0.78s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-28px); }
+  }
+
+  /* 下半屏：第一个游戏同款双队独立答题卷轴台 */
+  .quiz-section {
+    flex: 1;
+    display: flex;
+    background: var(--bg-ivory);
+    overflow: hidden;
+  }
+
+  .team-console {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    position: relative;
+    overflow-y: auto;
+  }
+
+  .console-red {
+    border-right: 2px solid var(--gold-dim);
+    background: linear-gradient(180deg, rgba(254, 226, 226, 0.35) 0%, var(--bg-ivory) 100%);
+  }
+
+  .console-blue {
+    background: linear-gradient(180deg, rgba(224, 242, 254, 0.4) 0%, var(--bg-ivory) 100%);
+  }
+
+  .console-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .next-unit-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    background: #ffffff;
+    border: 1px solid var(--gold-trim);
+    color: #92400e;
+  }
+
+  .question-box {
+    background: linear-gradient(180deg, #ffffff 0%, #fcfaf3 100%);
+    border: 2px solid var(--gold-trim);
+    box-shadow: inset 0 0 0 2px #f4efe2, 0 3px 8px rgba(15, 23, 42, 0.08);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    min-height: 78px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .pos-tag {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    font-size: 10px;
+    color: #92400e;
+    font-weight: bold;
+  }
+
+  .sentence-text {
+    font-size: 16px;
+    line-height: 1.48;
+    font-weight: bold;
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', system-ui, -apple-system, sans-serif;
+  }
+
+  .blank-slot {
+    display: inline-block;
+    min-width: 84px;
+    border-bottom: 2px solid #b45309;
+    color: #b45309;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .opt-btn {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f1e6 100%);
+    border: 1px solid #c9b98a;
+    box-shadow: 0 2px 0 #d6cbb0;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: bold;
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: center;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    transition: all 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--gold-trim);
+    background: linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%);
+    color: #78350f;
+  }
+
+  .opt-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+
+  .opt-btn.correct-flash {
+    background: linear-gradient(180deg, #dcfce7, #bbf7d0) !important;
+    border-color: #16a34a !important;
+    color: #14532d !important;
+  }
+
+  .opt-btn.wrong-flash {
+    background: linear-gradient(180deg, #fee2e2, #fecaca) !important;
+    border-color: #dc2626 !important;
+    color: #7f1d1d !important;
+  }
+
+  /* 5连对终极召唤弹窗 */
+  .ult-overlay {
+    position: absolute;
+    inset: 8px;
+    background: rgba(255, 255, 255, 0.98);
+    border: 2px solid var(--gold-trim);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    z-index: 15;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    text-align: center;
+  }
+  .ult-overlay.active { display: flex; }
+
+  .ult-title {
+    color: #92400e;
+    font-size: 16px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+
+  .ult-btns {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .ult-btn {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
+    cursor: pointer;
+    border: 2px solid var(--gold-trim);
+    line-height: 1.4;
+  }
+  .ult-mage { background: linear-gradient(180deg, #0ea5e9, #0369a1); }
+  .ult-hero { background: linear-gradient(180deg, #f59e0b, #92400e); }
+
+  /* 八方旅人风规则与吹响号角开场卷轴 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 20%, rgba(254, 243, 199, 0.78), transparent 60%),
+      rgba(241, 238, 230, 0.95);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .scroll-card {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #fcfaf3 60%, #f6f1e4 100%);
+    border: 2px solid var(--gold-trim);
+    box-shadow: inset 0 0 0 3px #fffdf9, 0 14px 36px rgba(15, 23, 42, 0.16);
+    max-width: 640px;
+    width: 100%;
+    padding: 20px 24px;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .corner-orn {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--gold-trim);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .c-tl { top: 5px; left: 5px; border-width: 2px 0 0 2px; }
+  .c-tr { top: 5px; right: 5px; border-width: 2px 2px 0 0; }
+  .c-bl { bottom: 5px; left: 5px; border-width: 0 0 2px 2px; }
+  .c-br { bottom: 5px; right: 5px; border-width: 0 2px 2px 0; }
+
+  .chapter-ribbon {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: #92400e;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+    border-top: 1px solid var(--gold-trim);
+    border-bottom: 1px solid var(--gold-trim);
+    padding: 3px 16px;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+
+  .scroll-card h1 {
+    margin: 0;
+    font-size: 23px;
+    color: #78350f;
+    letter-spacing: 2px;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+
+  .sub-line {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 6px 0 12px;
+    font-weight: bold;
+  }
+
+  .hp-selector-box {
+    background: #fef9c3;
+    border: 1px solid var(--gold-trim);
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: bold;
+    color: #78350f;
+  }
+
+  .hp-choice-btn {
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    color: var(--ink);
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .hp-choice-btn.selected {
+    background: #fef3c7;
+    border-color: var(--gold-trim);
+    color: #78350f;
+    box-shadow: 0 2px 0 var(--gold-trim);
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    text-align: left;
+    background: #f8f5ec;
+    border: 1px solid #d6cbb0;
+    padding: 10px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .rule-tile {
+    background: #ffffff;
+    border: 1px solid #e2d8bd;
+    padding: 6px 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .rule-tile b { color: #92400e; }
+
+  .start-btn {
+    background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+    color: #78350f;
+    border: 2px solid var(--gold-trim);
+    padding: 11px 32px;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--gold-trim), 0 6px 14px rgba(184, 134, 11, 0.22);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .start-btn:hover { background: linear-gradient(180deg, #fffbeb 0%, #fcd34d 100%); }
+  .start-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--gold-trim); }
+</style>
+</head>
+<body>
+
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="top-title">
+      <span>⚔️ 八方守城录：比较级大决战</span>
+      <span style="font-size:11px;color:#92400e;">CEFR A1–A2 · ADJ & ADV Comparatives</span>
+    </div>
+    <div class="top-controls">
+      <button class="rpg-btn-sm" id="soundToggleBtn" type="button">🔊 音效:开</button>
+      <button class="rpg-btn-sm" id="resetBtn" type="button">🔄 重置</button>
+    </div>
+  </div>
+
+  <!-- 上半屏：共享战场 -->
+  <div class="arena-section" id="arenaSection">
+    <div class="parallax-mountains"></div>
+    <div class="hd2d-mist"></div>
+    <div class="stone-ground"></div>
+    <div class="dust-particles"></div>
+    <div class="hd2d-vignette"></div>
+
+    <div class="arena-hud">
+      <div class="castle-hud-box">
+        <span style="color:#b91c1c;">🔴 红莲要塞</span>
+        <div class="hp-bar"><div class="hp-fill-red" id="hp-fill-red" style="width:100%"></div></div>
+        <span id="hp-text-red">100/100</span>
+        <span class="castle-state-tag" id="state-red">完好</span>
+        <span class="streak-badge" id="streak-red">连对: 0</span>
+      </div>
+      <div class="castle-hud-box">
+        <span class="streak-badge" id="streak-blue">连对: 0</span>
+        <span class="castle-state-tag" id="state-blue">完好</span>
+        <span id="hp-text-blue">100/100</span>
+        <div class="hp-bar"><div class="hp-fill-blue" id="hp-fill-blue" style="width:100%"></div></div>
+        <span style="color:#0369a1;">🔵 苍穹圣殿</span>
+      </div>
+    </div>
+
+    <!-- 左侧红莲要塞 -->
+    <div class="castle castle-left" id="castle-red"></div>
+
+    <!-- 右侧苍穹圣殿 -->
+    <div class="castle castle-right" id="castle-blue"></div>
+
+    <div class="battle-layer" id="battleLayer"></div>
+  </div>
+
+  <!-- 下半屏：双队独立卷轴答题台 -->
+  <div class="quiz-section">
+    <div class="team-console console-red">
+      <div class="console-header">
+        <span style="color:#b91c1c;">⚔️ 红莲军团 · 独立卷轴</span>
+        <span class="next-unit-badge" id="next-unit-red">下阶: 🗡️ 勇士 (HP 3 | 攻 1)</span>
+      </div>
+      <div class="question-box">
+        <span class="pos-tag" id="tag-red">ADJ / ADV</span>
+        <div class="sentence-text" id="q-text-red">准备迎战...</div>
+      </div>
+      <div class="options-grid" id="opts-red"></div>
+
+      <div class="ult-overlay" id="ult-red">
+        <div class="ult-title">⚡ 五连破阵！召唤终极兵种 ⚡</div>
+        <div class="ult-btns">
+          <button class="ult-btn ult-mage" type="button" id="summon-mage-red">
+            ❄️ 冰雹法师 (HP 4)<br><span style="font-size:11px;">下冰雹范围伤 · 每秒减 2 生命</span>
+          </button>
+          <button class="ult-btn ult-hero" type="button" id="summon-hero-red">
+            👑 近战英雄 (HP 12)<br><span style="font-size:11px;">速度超骑士 · 攻 5 · 血量=2骑士</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="team-console console-blue">
+      <div class="console-header">
+        <span style="color:#0369a1;">⚔️ 苍穹军团 · 独立卷轴</span>
+        <span class="next-unit-badge" id="next-unit-blue">下阶: 🗡️ 勇士 (HP 3 | 攻 1)</span>
+      </div>
+      <div class="question-box">
+        <span class="pos-tag" id="tag-blue">ADJ / ADV</span>
+        <div class="sentence-text" id="q-text-blue">准备迎战...</div>
+      </div>
+      <div class="options-grid" id="opts-blue"></div>
+
+      <div class="ult-overlay" id="ult-blue">
+        <div class="ult-title">⚡ 五连破阵！召唤终极兵种 ⚡</div>
+        <div class="ult-btns">
+          <button class="ult-btn ult-mage" type="button" id="summon-mage-blue">
+            ❄️ 冰雹法师 (HP 4)<br><span style="font-size:11px;">下冰雹范围伤 · 每秒减 2 生命</span>
+          </button>
+          <button class="ult-btn ult-hero" type="button" id="summon-hero-blue">
+            👑 近战英雄 (HP 12)<br><span style="font-size:11px;">速度超骑士 · 攻 5 · 血量=2骑士</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 八方旅人风规则与吹响号角开场界面 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="scroll-card" id="modalContent">
+      <span class="corner-orn c-tl"></span>
+      <span class="corner-orn c-tr"></span>
+      <span class="corner-orn c-bl"></span>
+      <span class="corner-orn c-br"></span>
+
+      <div class="chapter-ribbon">CEFR A1–A2 · COMPARATIVE SIEGE</div>
+      <h1>⚔️ 八方守城录：比较级大决战</h1>
+      <div class="sub-line">形容词与副词比较级训练（fast, hard, early, late, high, low, near, far, well, badly）</div>
+
+      <div class="hp-selector-box">
+        <span>🏰 选择城堡初始血量:</span>
+        <button class="hp-choice-btn" type="button" data-hp="50">50 血量</button>
+        <button class="hp-choice-btn selected" type="button" data-hp="100">100 血量</button>
+        <button class="hp-choice-btn" type="button" data-hp="150">150 血量</button>
+      </div>
+
+      <div class="rules-grid">
+        <div class="rule-tile"><span>🗡️</span><div><b>1连对 · 近战勇士</b><br>血量 3 · 攻击力 1 · 体型壮硕</div></div>
+        <div class="rule-tile"><span>🏹</span><div><b>2连对 · 弓箭手</b><br>血量 2 · 攻击力 2 · 射程 3 倍</div></div>
+        <div class="rule-tile"><span>🐎</span><div><b>3连对 · 骑士</b><br>血量 6 · 速度 3.0 · 攻击力 3</div></div>
+        <div class="rule-tile"><span>🧨</span><div><b>4连对 · 自爆勇士</b><br>血量 2 · 引爆可炸死 4 个敌人</div></div>
+        <div class="rule-tile"><span>❄️👑</span><div><b>5连对 · 法师或英雄</b><br>法师: 冰雹范围每秒-2血 | 英雄: 速超骑士, 攻5, 血12</div></div>
+        <div class="rule-tile"><span>🏰📜</span><div><b>防作弊双卷轴 + 城堡破损</b><br>双方题目不同，城堡随血量呈现破损</div></div>
+      </div>
+
+      <button class="start-btn" id="startGameBtn" type="button">
+        <span>◆</span>
+        <span>📯 吹响守城号角</span>
+        <span>◆</span>
+      </button>
+    </div>
+  </div>
+
+<script>
+// ==========================================
+// 1. CEFR A1-A2 ADJ & ADV 比较级题库 (聚焦双词性词与易混点)
+// ==========================================
+const QUESTION_BANK = [
+  { id: 1, focus: "ADV (fast)", q: "A cheetah runs much ___ than a horse.", opts: ["faster", "more fast", "fastly", "more fastly"], ans: "faster" },
+  { id: 2, focus: "ADJ (fast)", q: "This high-speed train is ___ than the old bus.", opts: ["faster", "more fast", "fastly", "fastest"], ans: "faster" },
+  { id: 3, focus: "ADV (hard)", q: "Tom studies ___ than his brother before exams.", opts: ["harder", "more hard", "hardly", "more hardly"], ans: "harder" },
+  { id: 4, focus: "ADJ (hard)", q: "This math test is ___ than yesterday's quiz.", opts: ["harder", "more hard", "hardly", "hardest"], ans: "harder" },
+  { id: 5, focus: "ADV (early)", q: "My mom always wakes up ___ than my dad.", opts: ["earlier", "more early", "earlily", "earlyer"], ans: "earlier" },
+  { id: 6, focus: "ADJ (early)", q: "We took an ___ train to arrive before noon.", opts: ["earlier", "more early", "earlyer", "earliest"], ans: "earlier" },
+  { id: 7, focus: "ADV (late)", q: "On weekends, I go to bed ___ than on school days.", opts: ["later", "more late", "lately", "more lately"], ans: "later" },
+  { id: 8, focus: "ADJ (late)", q: "Sorry I missed the bus! Is there a ___ one today?", opts: ["later", "more late", "lately", "latest"], ans: "later" },
+  { id: 9, focus: "ADV (high)", q: "That eagle can fly ___ than the clouds.", opts: ["higher", "more high", "highly", "more highly"], ans: "higher" },
+  { id: 10, focus: "ADJ (high)", q: "This tower is ___ than any other building in town.", opts: ["higher", "more high", "highly", "highest"], ans: "higher" },
+  { id: 11, focus: "ADV (well)", q: "Sarah plays the piano ___ than anyone in our class.", opts: ["better", "gooder", "more well", "well"], ans: "better" },
+  { id: 12, focus: "ADJ (good)", q: "Your English pronunciation is ___ than last month.", opts: ["better", "gooder", "more good", "well"], ans: "better" },
+  { id: 13, focus: "ADV (badly)", q: "Our team played ___ today than we did last week.", opts: ["worse", "badder", "more badly", "badly"], ans: "worse" },
+  { id: 14, focus: "ADJ (bad)", q: "The weather today is ___ than it was yesterday.", opts: ["worse", "badder", "more bad", "worst"], ans: "worse" },
+  { id: 15, focus: "ADV (far)", q: "Can you jump ___ than two meters?", opts: ["farther", "more far", "farly", "farest"], ans: "farther" },
+  { id: 16, focus: "ADJ (far)", q: "The museum is ___ from my house than the park.", opts: ["farther", "more far", "farer", "farthest"], ans: "farther" },
+  { id: 17, focus: "ADV (low)", q: "The drone flew ___ over the field to take photos.", opts: ["lower", "more low", "lowly", "lowest"], ans: "lower" },
+  { id: 18, focus: "ADJ (low)", q: "The price of apples is ___ in autumn than in winter.", opts: ["lower", "more low", "lowly", "lowest"], ans: "lower" },
+  { id: 19, focus: "ADV (near)", q: "Come and sit ___ to the screen so you can see clearly.", opts: ["nearer", "more near", "nearly", "nearest"], ans: "nearer" },
+  { id: 20, focus: "ADJ (near)", q: "The bookshop is ___ to the station than the bank.", opts: ["nearer", "more near", "nearly", "nearest"], ans: "nearer" },
+  { id: 21, focus: "ADV (-ly)", q: "Please speak ___ because the baby is sleeping.", opts: ["more quietly", "quieter", "quietlier", "more quiet"], ans: "more quietly" },
+  { id: 22, focus: "ADJ (quiet)", q: "The library is much ___ than the school playground.", opts: ["quieter", "more quietly", "quietlier", "quietest"], ans: "quieter" },
+  { id: 23, focus: "ADV (-ly)", q: "You should write ___ so you don't make mistakes.", opts: ["more carefully", "carefuller", "more careful", "carefullier"], ans: "more carefully" },
+  { id: 24, focus: "ADJ (careful)", q: "Leo is ___ when he crosses the busy street.", opts: ["more careful", "more carefully", "carefuller", "careful"], ans: "more careful" },
+  { id: 25, focus: "ADV (-ly)", q: "An old turtle walks ___ than a young rabbit.", opts: ["more slowly", "slowlier", "slower", "more slow"], ans: "more slowly" },
+  { id: 26, focus: "ADJ (slow)", q: "My old laptop is ___ than my new tablet.", opts: ["slower", "more slowly", "more slow", "slowest"], ans: "slower" },
+  { id: 27, focus: "ADV (-ly)", q: "She smiled ___ when she got her birthday gift.", opts: ["more happily", "happier", "happilier", "more happy"], ans: "more happily" },
+  { id: 28, focus: "ADJ (happy)", q: "The kids look ___ today than yesterday.", opts: ["happier", "more happily", "more happy", "happiest"], ans: "happier" },
+  { id: 29, focus: "ADV (hard)", q: "It rained ___ last night than this morning.", opts: ["harder", "more hard", "hardly", "more hardly"], ans: "harder" },
+  { id: 30, focus: "ADV (fast)", q: "Who can swim ___, Emma or Chloe?", opts: ["faster", "more fast", "fastly", "more fastly"], ans: "faster" }
+];
+
+// ==========================================
+// 2. 兵种属性与血量平衡设计
+// ==========================================
+const UNIT_SPECS = {
+  warrior: { name: "近战勇士", maxHp: 3, atk: 1, range: 36, speed: 1.45, cooldown: 950 },
+  archer:  { name: "弓箭手",   maxHp: 2, atk: 2, range: 118, speed: 1.35, cooldown: 1050 },
+  knight:  { name: "骑士",     maxHp: 6, atk: 3, range: 40, speed: 3.0, cooldown: 900 },
+  bomber:  { name: "自爆勇士", maxHp: 2, atk: 99, range: 36, speed: 2.6, cooldown: 500 },
+  mage:    { name: "冰雹法师", maxHp: 4, atk: 2, range: 138, speed: 1.15, cooldown: 1000 },
+  hero:    { name: "近战英雄", maxHp: 12, atk: 5, range: 44, speed: 3.85, cooldown: 850 }
+};
+
+// ==========================================
+// 3. 安全懒加载音效引擎
+// ==========================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function getAudioContext() {
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playTone(freq, type, duration, delay = 0) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    gain.gain.setValueAtTime(0.1, ctx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime + delay);
+    osc.stop(ctx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+function sfxSpawn(type) {
+  if (type === 'warrior' || type === 'archer') {
+    playTone(520, 'triangle', 0.08);
+    playTone(780, 'square', 0.1, 0.05);
+  } else if (type === 'knight' || type === 'bomber') {
+    playTone(340, 'sawtooth', 0.1);
+    playTone(620, 'square', 0.15, 0.07);
+  } else {
+    playTone(440, 'sawtooth', 0.12);
+    playTone(660, 'square', 0.14, 0.09);
+    playTone(880, 'square', 0.22, 0.18);
+  }
+}
+
+function sfxClash() {
+  playTone(740, 'square', 0.06);
+  playTone(980, 'triangle', 0.07, 0.03);
+}
+
+function sfxBoom() {
+  playTone(130, 'sawtooth', 0.25);
+  playTone(75, 'square', 0.35, 0.06);
+}
+
+function sfxWrong() {
+  playTone(155, 'sawtooth', 0.16);
+  playTone(115, 'sawtooth', 0.2, 0.1);
+}
+
+// ==========================================
+// 4. 游戏状态与防作弊双卷轴抽题
+// ==========================================
+let selectedMaxCastleHp = 100;
+let gameRunning = false;
+let loopTimer = null;
+let unitIdCounter = 1;
+
+const state = {
+  red: { hp: 100, maxHp: 100, streak: 0, currentQ: null, usedIds: new Set(), locked: false },
+  blue: { hp: 100, maxHp: 100, streak: 0, currentQ: null, usedIds: new Set(), locked: false },
+  units: [],
+  projectiles: [],
+  hailZones: []
+};
+
+function getNextQuestion(team) {
+  const otherTeam = team === 'red' ? 'blue' : 'red';
+  const otherQId = state[otherTeam].currentQ ? state[otherTeam].currentQ.id : -1;
+
+  let pool = QUESTION_BANK.filter(q => !state[team].usedIds.has(q.id) && q.id !== otherQId);
+  if (pool.length === 0) {
+    state[team].usedIds.clear();
+    pool = QUESTION_BANK.filter(q => q.id !== otherQId);
+  }
+
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  state[team].usedIds.add(chosen.id);
+  state[team].currentQ = chosen;
+  return chosen;
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function renderQuestion(team) {
+  const qObj = getNextQuestion(team);
+  document.getElementById(`tag-${team}`).textContent = qObj.focus;
+  document.getElementById(`q-text-${team}`).innerHTML = qObj.q.replace('___', '<span class="blank-slot">?</span>');
+
+  const optsEl = document.getElementById(`opts-${team}`);
+  optsEl.innerHTML = '';
+  shuffleArray(qObj.opts).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => handleAnswer(team, opt, btn));
+    optsEl.appendChild(btn);
+  });
+}
+
+function updateTeamHUD(team) {
+  const s = state[team];
+  document.getElementById(`streak-${team}`).textContent = `连对: ${s.streak}`;
+  const next = s.streak + 1;
+  let badge = '下阶: 🗡️ 勇士 (HP 3 | 攻 1)';
+  if (next === 2) badge = '下阶: 🏹 弓箭手 (HP 2 | 攻 2 | 射程3x)';
+  else if (next === 3) badge = '下阶: 🐎 骑士 (HP 6 | 速 3 | 攻 3)';
+  else if (next === 4) badge = '下阶: 🧨 自爆勇士 (炸死4敌)';
+  else if (next >= 5) badge = '下阶: ❄️👑 冰雹法师 OR 近战英雄!';
+  document.getElementById(`next-unit-${team}`).textContent = badge;
+}
+
+// ==========================================
+// 5. 城堡不同血量破损状态渲染
+// ==========================================
+function getCastleSVG(team, hpRatio) {
+  const flip = team === 'blue' ? 'transform="scale(-1,1) translate(-24,0)"' : '';
+  const bannerCol = team === 'red' ? '#dc2626' : '#0284c7';
+  const bannerDark = team === 'red' ? '#991b1b' : '#0369a1';
+
+  // 完好状态 (> 66%)
+  if (hpRatio > 0.66) {
+    return `<svg width="90" height="118" viewBox="0 0 24 32" shape-rendering="crispEdges">
+      <g ${flip}>
+        <rect x="11" y="0" width="1" height="5" fill="#d97706"/>
+        <rect x="12" y="0" width="5" height="3" fill="${bannerCol}"/>
+        <rect x="13" y="1" width="2" height="1" fill="#fde047"/>
+        <rect x="9" y="5" width="6" height="2" fill="${bannerDark}"/>
+        <rect x="8" y="7" width="8" height="3" fill="#78350f"/>
+        <rect x="8" y="10" width="8" height="20" fill="#64748b"/>
+        <rect x="9" y="10" width="6" height="20" fill="#94a3b8"/>
+        <rect x="2" y="11" width="2" height="2" fill="#64748b"/>
+        <rect x="5" y="11" width="2" height="2" fill="#64748b"/>
+        <rect x="2" y="13" width="5" height="17" fill="#475569"/>
+        <rect x="3" y="13" width="3" height="17" fill="#64748b"/>
+        <rect x="17" y="11" width="2" height="2" fill="#64748b"/>
+        <rect x="20" y="11" width="2" height="2" fill="#64748b"/>
+        <rect x="17" y="13" width="5" height="17" fill="#475569"/>
+        <rect x="18" y="13" width="3" height="17" fill="#64748b"/>
+        <rect x="8" y="10" width="8" height="1" fill="#d4af37"/>
+        <rect x="11" y="13" width="2" height="3" fill="${bannerCol}"/>
+        <rect x="9" y="21" width="6" height="9" fill="#334155"/>
+        <rect x="10" y="22" width="4" height="8" fill="#1e293b"/>
+        <rect x="1" y="30" width="22" height="2" fill="#1e293b"/>
+      </g>
+    </svg>`;
+  }
+
+  // 中度破损 (34% ~ 66%)：旗帜歪斜、城墙出现裂纹与砖块脱落
+  if (hpRatio > 0.33) {
+    return `<svg width="90" height="118" viewBox="0 0 24 32" shape-rendering="crispEdges">
+      <g ${flip}>
+        <rect x="11" y="1" width="1" height="4" fill="#b45309"/>
+        <rect x="12" y="2" width="4" height="2" fill="${bannerDark}"/>
+        <rect x="9" y="6" width="5" height="2" fill="#78350f"/>
+        <rect x="8" y="8" width="8" height="22" fill="#64748b"/>
+        <rect x="9" y="10" width="6" height="20" fill="#94a3b8"/>
+        <rect x="2" y="13" width="5" height="17" fill="#475569"/>
+        <rect x="17" y="14" width="5" height="16" fill="#475569"/>
+        <!-- 裂纹 -->
+        <rect x="10" y="12" width="1" height="4" fill="#1e293b"/>
+        <rect x="11" y="15" width="1" height="3" fill="#1e293b"/>
+        <rect x="4" y="18" width="1" height="4" fill="#1e293b"/>
+        <rect x="19" y="17" width="1" height="5" fill="#1e293b"/>
+        <rect x="9" y="21" width="6" height="9" fill="#334155"/>
+        <rect x="10" y="22" width="4" height="8" fill="#1e293b"/>
+        <rect x="1" y="30" width="22" height="2" fill="#1e293b"/>
+      </g>
+    </svg>`;
+  }
+
+  // 重度破损 (<= 33%)：塔楼塌半、大面积缺口与火光
+  return `<svg width="90" height="118" viewBox="0 0 24 32" shape-rendering="crispEdges">
+    <g ${flip}>
+      <rect x="8" y="11" width="8" height="19" fill="#475569"/>
+      <rect x="2" y="16" width="5" height="14" fill="#334155"/>
+      <rect x="17" y="18" width="5" height="12" fill="#334155"/>
+      <!-- 破损缺口 -->
+      <rect x="12" y="11" width="4" height="5" fill="transparent"/>
+      <rect x="10" y="14" width="3" height="4" fill="#1e293b"/>
+      <rect x="18" y="18" width="3" height="3" fill="#1e293b"/>
+      <!-- 残火 -->
+      <rect x="11" y="13" width="2" height="2" fill="#f97316"/>
+      <rect x="11" y="12" width="1" height="1" fill="#fde047"/>
+      <rect x="9" y="22" width="6" height="8" fill="#1e293b"/>
+      <rect x="1" y="30" width="22" height="2" fill="#0f172a"/>
+    </g>
+  </svg>`;
+}
+
+function updateCastleBars() {
+  ['red', 'blue'].forEach(team => {
+    const hp = state[team].hp;
+    const maxHp = state[team].maxHp;
+    const ratio = maxHp > 0 ? hp / maxHp : 0;
+    const pct = Math.max(0, ratio * 100);
+
+    document.getElementById(`hp-fill-${team}`).style.width = pct + '%';
+    document.getElementById(`hp-text-${team}`).textContent = `${hp}/${maxHp}`;
+
+    const castleEl = document.getElementById(`castle-${team}`);
+    const stateTag = document.getElementById(`state-${team}`);
+    castleEl.classList.remove('dmg-mid', 'dmg-heavy');
+
+    let label = '完好';
+    let smokeHtml = '';
+    if (ratio <= 0.33 && hp > 0) {
+      label = '重创冒烟';
+      castleEl.classList.add('dmg-heavy');
+      smokeHtml = '<div class="castle-smoke">🔥💨</div>';
+    } else if (ratio <= 0.66 && hp > 0) {
+      label = '墙体裂痕';
+      castleEl.classList.add('dmg-mid');
+      smokeHtml = '<div class="castle-smoke">💨</div>';
+    } else if (hp <= 0) {
+      label = '已沦陷';
+    }
+
+    stateTag.textContent = label;
+    castleEl.innerHTML = smokeHtml + getCastleSVG(team, ratio);
+  });
+}
+
+// ==========================================
+// 6. 答题出兵与终极兵种召唤
+// ==========================================
+function handleAnswer(team, selectedOpt, btnEl) {
+  if (!gameRunning || state[team].locked) return;
+  const isCorrect = selectedOpt === state[team].currentQ.ans;
+  state[team].locked = true;
+  document.querySelectorAll(`#opts-${team} .opt-btn`).forEach(b => (b.disabled = true));
+
+  if (isCorrect) {
+    btnEl.classList.add('correct-flash');
+    state[team].streak += 1;
+    const streak = state[team].streak;
+    updateTeamHUD(team);
+
+    if (streak === 1) spawnUnit(team, 'warrior');
+    else if (streak === 2) spawnUnit(team, 'archer');
+    else if (streak === 3) spawnUnit(team, 'knight');
+    else if (streak === 4) spawnUnit(team, 'bomber');
+    else if (streak >= 5) {
+      sfxSpawn('hero');
+      document.getElementById(`ult-${team}`).classList.add('active');
+      return;
+    }
+
+    setTimeout(() => {
+      state[team].locked = false;
+      renderQuestion(team);
+    }, 280);
+  } else {
+    btnEl.classList.add('wrong-flash');
+    sfxWrong();
+    state[team].streak = 0;
+    updateTeamHUD(team);
+    const arenaW = document.getElementById('arenaSection').clientWidth || 760;
+    spawnFloatText(team === 'red' ? 115 : arenaW - 115, '✖ 连对中断!', '#dc2626');
+
+    setTimeout(() => {
+      state[team].locked = false;
+      renderQuestion(team);
+    }, 480);
+  }
+}
+
+function chooseUltimateUnit(team, type) {
+  document.getElementById(`ult-${team}`).classList.remove('active');
+  state[team].streak = 0;
+  updateTeamHUD(team);
+  spawnUnit(team, type);
+  state[team].locked = false;
+  renderQuestion(team);
+}
+
+function spawnUnit(team, type) {
+  sfxSpawn(type);
+  const castleEl = document.getElementById(`castle-${team}`);
+  castleEl.classList.remove('castle-spawn-pulse');
+  void castleEl.offsetWidth;
+  castleEl.classList.add('castle-spawn-pulse');
+
+  const arenaW = document.getElementById('arenaSection').clientWidth || 760;
+  const spec = UNIT_SPECS[type];
+  const startX = team === 'red' ? 96 : arenaW - 96;
+
+  state.units.push({
+    id: unitIdCounter++,
+    team,
+    type,
+    x: startX,
+    hp: spec.maxHp,
+    maxHp: spec.maxHp,
+    atk: spec.atk,
+    range: spec.range,
+    speed: spec.speed,
+    cooldown: spec.cooldown,
+    lastAction: 0,
+    attackAnimUntil: 0
+  });
+
+  spawnFloatText(startX, `+ ${spec.name}!`, team === 'red' ? '#b91c1c' : '#0369a1');
+}
+
+// ==========================================
+// 7. 角色尺寸比例：骑士 & 勇士 > 弓箭手
+// ==========================================
+function getUnitSVG(u) {
+  const flip = u.team === 'blue' ? 'transform="scale(-1,1) translate(-16,0)"' : '';
+  const mainCol = u.team === 'red' ? '#dc2626' : '#0284c7';
+  const trimCol = u.team === 'red' ? '#fca5a5' : '#7dd3fc';
+
+  // 弓箭手：较小精悍 (26x32)
+  if (u.type === 'archer') {
+    return `<svg width="26" height="32" viewBox="0 0 16 20" shape-rendering="crispEdges"><g ${flip}>
+      <rect x="5" y="2" width="6" height="5" fill="#fde68a"/>
+      <rect x="4" y="1" width="7" height="2" fill="#15803d"/>
+      <rect x="4" y="7" width="7" height="7" fill="${mainCol}"/>
+      <rect x="12" y="4" width="1" height="10" fill="#92400e"/>
+      <rect x="13" y="6" width="1" height="6" fill="#92400e"/>
+      <rect x="5" y="14" width="2" height="5" fill="#334155"/>
+      <rect x="9" y="14" width="2" height="5" fill="#334155"/>
+    </g></svg>`;
+  }
+
+  // 近战勇士：明显大于弓箭手 (34x40)
+  if (u.type === 'warrior') {
+    return `<svg width="34" height="40" viewBox="0 0 16 20" shape-rendering="crispEdges"><g ${flip}>
+      <rect x="4" y="1" width="8" height="6" fill="#fde68a"/>
+      <rect x="4" y="0" width="8" height="2" fill="${mainCol}"/>
+      <rect x="3" y="7" width="10" height="7" fill="${mainCol}"/>
+      <rect x="13" y="3" width="2" height="11" fill="#e2e8f0"/>
+      <rect x="12" y="9" width="4" height="1" fill="#d97706"/>
+      <rect x="4" y="14" width="3" height="5" fill="#334155"/>
+      <rect x="9" y="14" width="3" height="5" fill="#334155"/>
+    </g></svg>`;
+  }
+
+  // 骑士：高大重装 (42x46)
+  if (u.type === 'knight') {
+    return `<svg width="42" height="46" viewBox="0 0 16 20" shape-rendering="crispEdges"><g ${flip}>
+      <rect x="5" y="1" width="7" height="5" fill="#94a3b8"/>
+      <rect x="6" y="0" width="5" height="1" fill="${mainCol}"/>
+      <rect x="2" y="6" width="11" height="8" fill="${mainCol}"/>
+      <rect x="1" y="10" width="14" height="4" fill="#78350f"/>
+      <rect x="13" y="2" width="2" height="12" fill="#f8fafc"/>
+      <rect x="3" y="14" width="3" height="6" fill="#451a03"/>
+      <rect x="10" y="14" width="3" height="6" fill="#451a03"/>
+    </g></svg>`;
+  }
+
+  // 自爆勇士 (34x38)
+  if (u.type === 'bomber') {
+    return `<svg width="34" height="38" viewBox="0 0 16 20" shape-rendering="crispEdges"><g ${flip}>
+      <rect x="4" y="3" width="8" height="5" fill="#fde68a"/>
+      <rect x="3" y="8" width="10" height="6" fill="#1e293b"/>
+      <rect x="4" y="1" width="8" height="4" fill="#dc2626"/>
+      <rect x="8" y="0" width="3" height="2" fill="#f97316"/>
+      <rect x="4" y="14" width="3" height="5" fill="#334155"/>
+      <rect x="9" y="14" width="3" height="5" fill="#334155"/>
+    </g></svg>`;
+  }
+
+  // 冰雹法师 (34x40)
+  if (u.type === 'mage') {
+    return `<svg width="34" height="40" viewBox="0 0 16 20" shape-rendering="crispEdges"><g ${flip}>
+      <rect x="4" y="2" width="8" height="2" fill="#0369a1"/>
+      <rect x="6" y="0" width="4" height="2" fill="#0284c7"/>
+      <rect x="5" y="4" width="6" height="4" fill="#fde68a"/>
+      <rect x="4" y="8" width="8" height="8" fill="#0284c7"/>
+      <rect x="13" y="3" width="1" height="14" fill="#92400e"/>
+      <rect x="12" y="2" width="3" height="3" fill="#7dd3fc"/>
+      <rect x="5" y="16" width="2" height="4" fill="#1e293b"/>
+      <rect x="9" y="16" width="2" height="4" fill="#1e293b"/>
+    </g></svg>`;
+  }
+
+  // 近战英雄：霸气领袖体型 (46x52)
+  return `<svg width="46" height="52" viewBox="0 0 16 20" shape-rendering="crispEdges"><g ${flip}>
+    <rect x="4" y="0" width="8" height="2" fill="#f59e0b"/>
+    <rect x="4" y="2" width="8" height="5" fill="#fde68a"/>
+    <rect x="2" y="7" width="12" height="8" fill="${mainCol}"/>
+    <rect x="5" y="8" width="6" height="5" fill="#f59e0b"/>
+    <rect x="0" y="7" width="2" height="8" fill="${trimCol}"/>
+    <rect x="14" y="1" width="2" height="13" fill="#fef08a"/>
+    <rect x="12" y="10" width="4" height="2" fill="#d97706"/>
+    <rect x="3" y="15" width="3" height="5" fill="#1e293b"/>
+    <rect x="10" y="15" width="3" height="5" fill="#1e293b"/>
+  </g></svg>`;
+}
+
+// 士兵冲突交战特效（火花 + 气浪震荡）
+function spawnClashEffect(x, isHero = false) {
+  sfxClash();
+  const layer = document.getElementById('battleLayer');
+
+  const wave = document.createElement('div');
+  wave.className = 'clash-wave';
+  wave.style.left = x + 'px';
+  layer.appendChild(wave);
+  setTimeout(() => wave.remove(), 350);
+
+  const spark = document.createElement('div');
+  spark.className = 'clash-spark';
+  spark.style.left = x + 'px';
+  spark.innerHTML = isHero
+    ? `<svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="14" fill="#fef08a"/><rect x="1" y="7" width="14" height="2" fill="#f59e0b"/><rect x="3" y="3" width="2" height="2" fill="#ef4444"/><rect x="11" y="11" width="2" height="2" fill="#ef4444"/></svg>`
+    : `<svg width="28" height="28" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="2" width="2" height="12" fill="#fde047"/><rect x="2" y="7" width="12" height="2" fill="#f97316"/><rect x="4" y="4" width="2" height="2" fill="#fff"/></svg>`;
+  layer.appendChild(spark);
+  setTimeout(() => spark.remove(), 360);
+}
+
+function spawnFloatText(x, text, color) {
+  const layer = document.getElementById('battleLayer');
+  const el = document.createElement('div');
+  el.className = 'float-dmg';
+  el.style.left = x + 'px';
+  el.style.color = color;
+  el.textContent = text;
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 780);
+}
+
+function triggerScreenShake() {
+  const arena = document.getElementById('arenaSection');
+  arena.classList.remove('arena-shake');
+  void arena.offsetWidth;
+  arena.classList.add('arena-shake');
+}
+
+// ==========================================
+// 8. 实时战场模拟循环
+// ==========================================
+function updateBattle() {
+  if (!gameRunning) return;
+  const now = Date.now();
+  const arenaW = document.getElementById('arenaSection').clientWidth || 760;
+  const leftCastleEdge = 92;
+  const rightCastleEdge = arenaW - 92;
+
+  state.units.forEach(u => {
+    if (u.hp <= 0) return;
+    const dir = u.team === 'red' ? 1 : -1;
+    const enemies = state.units.filter(e => e.team !== u.team && e.hp > 0);
+
+    let closestEnemy = null;
+    let minDist = Infinity;
+    enemies.forEach(e => {
+      const d = (e.x - u.x) * dir;
+      if (d >= -12 && d < minDist) {
+        minDist = d;
+        closestEnemy = e;
+      }
+    });
+
+    const distToCastle = u.team === 'red' ? (rightCastleEdge - u.x) : (u.x - leftCastleEdge);
+
+    // 自爆勇士：接触敌人或敌方城堡引爆，最多炸死 4 个敌人
+    if (u.type === 'bomber') {
+      if ((closestEnemy && minDist <= u.range) || distToCastle <= u.range) {
+        sfxBoom();
+        triggerScreenShake();
+        const midX = closestEnemy ? (u.x + closestEnemy.x) / 2 : u.x;
+        spawnClashEffect(midX, true);
+        u.hp = 0;
+
+        const victims = enemies
+          .map(e => ({ e, dist: Math.abs(e.x - u.x) }))
+          .filter(item => item.dist <= 135)
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, 4);
+
+        victims.forEach(v => {
+          v.e.hp = 0;
+        });
+
+        if (distToCastle <= u.range + 20) {
+          const enemyTeam = u.team === 'red' ? 'blue' : 'red';
+          damageCastle(enemyTeam, 8);
+        }
+        spawnFloatText(u.x, `💥 炸灭 ${victims.length} 敌!`, '#c2410c');
+        return;
+      }
+      u.x += dir * u.speed;
+      return;
+    }
+
+    // 交战逻辑
+    if (closestEnemy && minDist <= u.range) {
+      if (now - u.lastAction >= u.cooldown) {
+        u.lastAction = now;
+        u.attackAnimUntil = now + 250;
+
+        if (u.type === 'archer') {
+          state.projectiles.push({
+            team: u.team,
+            x: u.x + dir * 14,
+            speed: 8.5,
+            dmg: u.atk,
+            hitCastle: null
+          });
+        } else if (u.type === 'mage') {
+          state.hailZones.push({
+            team: u.team,
+            x: closestEnemy.x,
+            expiresAt: now + 3200,
+            lastTick: now
+          });
+          spawnFloatText(closestEnemy.x, '❄️ 冰雹降临!', '#0284c7');
+        } else {
+          // 士兵近战冲突特效
+          closestEnemy.hp -= u.atk;
+          const clashX = (u.x + closestEnemy.x) / 2;
+          spawnClashEffect(clashX, u.type === 'hero');
+          spawnFloatText(closestEnemy.x, `-${u.atk}`, '#b91c1c');
+        }
+      }
+    } else if (distToCastle <= u.range) {
+      if (now - u.lastAction >= u.cooldown) {
+        u.lastAction = now;
+        u.attackAnimUntil = now + 250;
+        const enemyTeam = u.team === 'red' ? 'blue' : 'red';
+
+        if (u.type === 'archer') {
+          state.projectiles.push({
+            team: u.team,
+            x: u.x + dir * 14,
+            speed: 8.5,
+            dmg: u.atk,
+            hitCastle: enemyTeam
+          });
+        } else if (u.type === 'mage') {
+          const cx = u.team === 'red' ? rightCastleEdge - 20 : leftCastleEdge + 20;
+          state.hailZones.push({
+            team: u.team,
+            x: cx,
+            expiresAt: now + 3200,
+            lastTick: now
+          });
+          damageCastle(enemyTeam, 2);
+        } else {
+          spawnClashEffect(u.x + dir * 14, u.type === 'hero');
+          damageCastle(enemyTeam, u.atk);
+        }
+      }
+    } else {
+      u.x += dir * u.speed;
+    }
+  });
+
+  // 弓箭飞行与命中
+  const activeProjectiles = [];
+  state.projectiles.forEach(p => {
+    const dir = p.team === 'red' ? 1 : -1;
+    p.x += dir * p.speed;
+
+    if (p.hitCastle) {
+      const hit = p.team === 'red' ? p.x >= rightCastleEdge : p.x <= leftCastleEdge;
+      if (hit) {
+        spawnClashEffect(p.x, false);
+        damageCastle(p.hitCastle, p.dmg);
+        return;
+      }
+    } else {
+      const target = state.units.find(e => e.team !== p.team && e.hp > 0 && Math.abs(e.x - p.x) <= 16);
+      if (target) {
+        target.hp -= p.dmg;
+        spawnClashEffect(target.x, false);
+        spawnFloatText(target.x, `-${p.dmg}`, '#0369a1');
+        return;
+      }
+    }
+
+    if (p.x > 0 && p.x < arenaW) activeProjectiles.push(p);
+  });
+  state.projectiles = activeProjectiles;
+
+  // 法师冰雹范围伤害（每秒减 2 生命）
+  const activeHail = [];
+  state.hailZones.forEach(hz => {
+    if (now >= hz.expiresAt) return;
+    if (now - hz.lastTick >= 1000) {
+      hz.lastTick = now;
+      state.units.forEach(e => {
+        if (e.team !== hz.team && e.hp > 0 && Math.abs(e.x - hz.x) <= 85) {
+          e.hp -= 2;
+          spawnFloatText(e.x, '-2 ❄️', '#0284c7');
+        }
+      });
+      const enemyTeam = hz.team === 'red' ? 'blue' : 'red';
+      const castleX = enemyTeam === 'red' ? leftCastleEdge : rightCastleEdge;
+      if (Math.abs(castleX - hz.x) <= 95) {
+        damageCastle(enemyTeam, 2);
+      }
+    }
+    activeHail.push(hz);
+  });
+  state.hailZones = activeHail;
+
+  state.units = state.units.filter(u => u.hp > 0);
+  renderBattlefield(now);
+}
+
+function damageCastle(team, amount) {
+  if (!gameRunning) return;
+  state[team].hp = Math.max(0, state[team].hp - amount);
+  updateCastleBars();
+
+  const castleEl = document.getElementById(`castle-${team}`);
+  castleEl.classList.remove('castle-hit');
+  void castleEl.offsetWidth;
+  castleEl.classList.add('castle-hit');
+
+  const arenaW = document.getElementById('arenaSection').clientWidth || 760;
+  spawnFloatText(team === 'red' ? 62 : arenaW - 62, `-${amount} 城堡!`, '#dc2626');
+
+  if (state[team].hp <= 0) {
+    endGame(team === 'red' ? '🏆 苍穹圣殿获胜！红莲要塞已破' : '🏆 红莲要塞获胜！苍穹圣殿已破');
+  }
+}
+
+function renderBattlefield(now) {
+  const layer = document.getElementById('battleLayer');
+  layer.querySelectorAll('.unit-wrap, .projectile, .hail-zone').forEach(el => el.remove());
+
+  state.hailZones.forEach(hz => {
+    const zone = document.createElement('div');
+    zone.className = 'hail-zone';
+    zone.style.left = hz.x + 'px';
+    for (let i = 0; i < 8; i++) {
+      const shard = document.createElement('div');
+      shard.className = 'hail-shard';
+      shard.style.left = (12 + i * 20) + 'px';
+      shard.style.animationDelay = (i * 0.06) + 's';
+      zone.appendChild(shard);
+    }
+    layer.appendChild(zone);
+  });
+
+  state.units.forEach(u => {
+    const wrap = document.createElement('div');
+    const isAttacking = now < u.attackAnimUntil;
+    const animClass = isAttacking ? (u.team === 'red' ? 'unit-attack-red' : 'unit-attack-blue') : 'unit-walk';
+    wrap.className = `unit-wrap ${animClass}`;
+    wrap.style.left = u.x + 'px';
+
+    const hpPct = Math.max(0, (u.hp / u.maxHp) * 100);
+    const barColor = u.team === 'red' ? '#dc2626' : '#0284c7';
+
+    wrap.innerHTML = `
+      <div class="unit-hp-bar"><div class="unit-hp-fill" style="width:${hpPct}%;background:${barColor};"></div></div>
+      ${getUnitSVG(u)}
+    `;
+    layer.appendChild(wrap);
+  });
+
+  state.projectiles.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'projectile';
+    el.style.left = p.x + 'px';
+    const flip = p.team === 'blue' ? 'transform="scale(-1,1) translate(-14,0)"' : '';
+    el.innerHTML = `<svg width="22" height="10" viewBox="0 0 14 6" shape-rendering="crispEdges"><g ${flip}><rect x="0" y="2" width="10" height="2" fill="#92400e"/><rect x="10" y="1" width="4" height="4" fill="#d97706"/></g></svg>`;
+    layer.appendChild(el);
+  });
+}
+
+// ==========================================
+// 9. 游戏生命周期与事件绑定
+// ==========================================
+function startGame() {
+  getAudioContext();
+  playTone(293.66, 'sawtooth', 0.14, 0);
+  playTone(440, 'triangle', 0.18, 0.1);
+  playTone(587.33, 'square', 0.24, 0.2);
+
+  document.getElementById('modalBackdrop').style.display = 'none';
+  clearInterval(loopTimer);
+  gameRunning = true;
+
+  state.units = [];
+  state.projectiles = [];
+  state.hailZones = [];
+
+  ['red', 'blue'].forEach(team => {
+    state[team].hp = selectedMaxCastleHp;
+    state[team].maxHp = selectedMaxCastleHp;
+    state[team].streak = 0;
+    state[team].usedIds.clear();
+    state[team].locked = false;
+    document.getElementById(`ult-${team}`).classList.remove('active');
+    updateTeamHUD(team);
+    renderQuestion(team);
+  });
+
+  updateCastleBars();
+  loopTimer = setInterval(updateBattle, 40);
+}
+
+function endGame(headline) {
+  gameRunning = false;
+  clearInterval(loopTimer);
+
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `
+    <span class="corner-orn c-tl"></span>
+    <span class="corner-orn c-tr"></span>
+    <span class="corner-orn c-bl"></span>
+    <span class="corner-orn c-br"></span>
+    <div class="chapter-ribbon">BATTLE REPORT · 战果卷轴</div>
+    <h1>${headline}</h1>
+    <div class="sub-line">最终城堡血量 — 红莲要塞: ${state.red.hp}/${state.red.maxHp} | 苍穹圣殿: ${state.blue.hp}/${state.blue.maxHp}</div>
+    <button class="start-btn" id="replayBtn" type="button">
+      <span>◆</span>
+      <span>🔄 再吹战号</span>
+      <span>◆</span>
+    </button>
+  `;
+  document.getElementById('modalBackdrop').style.display = 'flex';
+  document.getElementById('replayBtn').addEventListener('click', () => location.reload());
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateCastleBars();
+
+  document.querySelectorAll('.hp-choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.hp-choice-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedMaxCastleHp = parseInt(btn.getAttribute('data-hp'), 10);
+    });
+  });
+
+  document.getElementById('startGameBtn').addEventListener('click', startGame);
+  document.getElementById('resetBtn').addEventListener('click', () => location.reload());
+  document.getElementById('soundToggleBtn').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    getAudioContext();
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效:开' : '🔇 音效:关';
+  });
+
+  ['red', 'blue'].forEach(team => {
+    document.getElementById(`summon-mage-${team}`).addEventListener('click', () => chooseUltimateUnit(team, 'mage'));
+    document.getElementById(`summon-hero-${team}`).addEventListener('click', () => chooseUltimateUnit(team, 'hero'));
+  });
+});
+</script>
+</body>
+</html>
